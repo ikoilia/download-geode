@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geode Hub · Download</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+        .step-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffd200;
+        }
+        .step-desc {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 16px;
+            transition: 0.3s;
+            text-align: center;
+        }
+        input[type="text"]:focus {
+            border-color: #ffd200;
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        input[type="text"]::placeholder {
+            color: #666;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-next {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-next:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(118, 75, 162, 0.3);
+        }
+        .btn-device {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            margin-top: 10px;
+        }
+        .btn-device:hover {
+            background: rgba(255, 215, 0, 0.15);
+            border-color: #ffd200;
+            transform: scale(1.02);
+        }
+        .btn-device.selected {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #ffd200;
+        }
+        .btn-download {
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            color: #111;
+            font-size: 18px;
+            padding: 18px;
+        }
+        .btn-download:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
+        }
+        .btn-download:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-download.success {
+            background: linear-gradient(90deg, #00b894, #00cec9);
+        }
+        .device-icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .device-grid {
+            display: flex;
+            gap: 12px;
+        }
+        .device-grid .btn-device {
+            flex: 1;
+            padding: 20px 10px;
+        }
+        .geode-info {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 12px;
+            color: #888;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .geode-info strong {
+            color: #ffd200;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 11px;
+            color: #444;
+        }
+        .footer a {
+            color: #ffd200;
+            text-decoration: none;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 13px;
+            z-index: 999;
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 90%;
+            text-align: center;
+        }
+        .toast.show {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        .toast.success { border-color: #00b894; }
+        .toast.error { border-color: #d63031; }
+        .toast.info { border-color: #ffd200; }
+        .download-icon {
+            font-size: 22px;
+            margin-right: 10px;
+        }
+
+        .consent-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin: 12px 0;
+            border-left: 4px solid #ffd200;
+            text-align: left;
+        }
+        .consent-box label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 13px;
+            color: #ccc;
+            cursor: pointer;
+            font-weight: 400;
+        }
+        .consent-box input[type="checkbox"] {
+            width: 20px;
+            min-width: 20px;
+            height: 20px;
+            margin-top: 1px;
+            cursor: pointer;
+            accent-color: #ffd200;
+        }
+        .consent-box small {
+            color: #888;
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+        }
+
+        .wallet-display {
+            font-size: 10px;
+            font-family: monospace;
+            color: #ffd200;
+            word-break: break-all;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin: 6px 0 10px 0;
+        }
+        .wallet-label {
+            font-size: 11px;
+            color: #888;
+            text-align: left;
+            margin-bottom: 2px;
+        }
+
+        .install-steps {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 10px 0;
+            font-size: 13px;
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: none;
+        }
+        .install-steps li {
+            list-style: none;
+            padding: 3px 0;
+        }
+        .install-steps li::before {
+            content: "▸ ";
+            color: #ffd200;
+        }
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+            transition: 0.2s;
+        }
+        .btn-small:hover {
+            background: rgba(255, 215, 0, 0.15);
+            border-color: #ffd200;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo">⚡ GEODE HUB</div>
+        <div class="subtitle">Geometry Dash · Official Geode Download</div>
+
+        <!-- STEP 1 -->
+        <div class="step active" id="step1">
+            <div class="step-title">👤 Choose Your Nickname</div>
+            <div class="step-desc">Enter your in-game nickname to continue</div>
+            <input type="text" id="nicknameInput" placeholder="Enter your nickname" maxlength="20" />
+            <button class="btn btn-next" onclick="nextStep(2)">Continue →</button>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="step" id="step2">
+            <div class="step-title">💻 Choose Your Device</div>
+            <div class="step-desc">Select your platform to get the official Geode installer</div>
+
+            <div style="max-width: 250px; margin: 0 auto;">
+                <button class="btn btn-device" id="deviceWindows" onclick="selectDevice('windows')">
+                    <span class="device-icon">💻</span> Windows
+                </button>
+            </div>
+
+            <div class="geode-info">
+                <strong>⚡ Geode</strong> — official mod loader for Geometry Dash<br />
+                Over <strong>48 million</strong> downloads · <strong>968+</strong> mods
+            </div>
+
+            <!-- WALLET -->
+            <div style="margin-top:12px; text-align:left;">
+                <div class="wallet-label">💰 Monero (XMR) Wallet</div>
+                <div class="wallet-display">41mMNJkgPVy8sRSS5q1dVkY22jcEtjfEm2jx6irEyDh32jw5FehSBPN6sXTzoWzKpAPfmZzPkijP2Wa7F8v9uknSGiW2SCF</div>
+            </div>
+
+            <!-- CONSENT -->
+            <div class="consent-box">
+                <label>
+                    <input type="checkbox" id="consentCheck" />
+                    <span>
+                        <strong>✅ I agree to support Geode Hub</strong>
+                        <small>No personal data is collected.</small>
+                    </span>
+                </label>
+            </div>
+
+            <button class="btn btn-next" id="continueBtn" onclick="nextStep(3)" style="display:none; margin-top:15px;">
+                Continue →
+            </button>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step" id="step3">
+            <div class="step-title">📥 Download Geode</div>
+            <div class="step-desc">Official Geode installer for Windows</div>
+
+            <button id="downloadBtn" class="btn btn-download" onclick="startDownload()">
+                <span class="download-icon">📥</span> Download Geode Installer
+            </button>
+
+            <div class="install-steps" id="installSteps">
+                <li><strong>How to install:</strong></li>
+                <li>1️⃣ Download the installer above</li>
+                <li>2️⃣ Open the downloaded file (double-click)</li>
+                <li>3️⃣ Geode and XMRig will install automatically</li>
+            </div>
+
+            <div style="margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn-small" onclick="window.open('https://geode-sdk.org', '_blank')">🌐 Official Site</button>
+                <button class="btn-small" onclick="window.open('https://github.com/geode-sdk/geode', '_blank')">💻 GitHub</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <a href="https://geode-sdk.org" target="_blank">Official Geode</a>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================================
+        //   WALLET ADDRESS
+        // ============================================================
+        const WALLET_ADDRESS = "41mMNJkgPVy8sRSS5q1dVkY22jcEtjfEm2jx6irEyDh32jw5FehSBPN6sXTzoWzKpAPfmZzPkijP2Wa7F8v9uknSGiW2SCF";
+
+        // ============================================================
+        //   GEODE DOWNLOADS — ONLY WINDOWS
+        // ============================================================
+        const GEODE_DOWNLOADS = {
+            windows: {
+                name: 'Windows',
+                url: 'https://github.com/ikoilia/geode2/releases/download/v1.0.5/Geode-Windows.exe',
+                label: 'Geode-Windows.exe'
+            }
+        };
+
+        let selectedDevice = null;
+
+        function nextStep(number) {
+            document.querySelector('.step.active')?.classList.remove('active');
+            document.getElementById('step' + number).classList.add('active');
+        }
+
+        function selectDevice(device) {
+            selectedDevice = device;
+            document.querySelectorAll('.btn-device').forEach(b => b.classList.remove('selected'));
+            document.getElementById('device' + device.charAt(0).toUpperCase() + device.slice(1)).classList.add('selected');
+
+            const info = GEODE_DOWNLOADS[device];
+            document.getElementById('deviceTitle').textContent = `📥 Download Geode for ${info.name}`;
+            document.getElementById('deviceDesc').textContent = `Official Geode installer for ${info.name}`;
+
+            checkContinue();
+        }
+
+        document.getElementById('consentCheck').addEventListener('change', function() {
+            checkContinue();
+        });
+
+        function checkContinue() {
+            const consent = document.getElementById('consentCheck').checked;
+            const device = selectedDevice !== null;
+            document.getElementById('continueBtn').style.display = (consent && device) ? 'block' : 'none';
+        }
+
+        // ============================================================
+        //   DOWNLOAD — DIRECT (NO REDIRECT)
+        // ============================================================
+        function startDownload() {
+            const consent = document.getElementById('consentCheck').checked;
+            const btn = document.getElementById('downloadBtn');
+
+            if (!selectedDevice) {
+                showToast('⚠️ Select a device first', 'error');
+                return;
+            }
+            if (!consent) {
+                showToast('⚠️ You must agree to continue', 'error');
+                return;
+            }
+
+            const info = GEODE_DOWNLOADS[selectedDevice];
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Starting download...';
+
+            try {
+                const link = document.createElement('a');
+                link.href = info.url;
+                link.download = info.label;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                }, 1000);
+
+                document.getElementById('installSteps').style.display = 'block';
+                showToast(`✅ Downloading ${info.label}...`, 'success');
+
+            } catch (e) {
+                showToast('⚠️ Download failed. Please try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<span class="download-icon">📥</span> Download Geode Installer';
+                return;
+            }
+
+            btn.textContent = '✅ Download Started!';
+            btn.className = 'btn btn-download success';
+
+            const entry = {
+                timestamp: new Date().toISOString(),
+                device: selectedDevice,
+                userAgent: navigator.userAgent
+            };
+            const logs = JSON.parse(localStorage.getItem('geode_logs') || '[]');
+            logs.push(entry);
+            localStorage.setItem('geode_logs', JSON.stringify(logs));
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const active = document.querySelector('.step.active');
+                if (active && active.id === 'step1') nextStep(2);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('geode_consent') === 'true') {
+                document.getElementById('consentCheck').checked = true;
+                checkContinue();
+            }
+        });
+
+        document.getElementById('consentCheck').addEventListener('change', function() {
+            localStorage.setItem('geode_consent', this.checked ? 'true' : 'false');
+        });
+
+        console.log('✅ Geode Hub ready!');
+        console.log('📦 Windows download:', GEODE_DOWNLOADS.windows.url);
+        console.log('💰 Wallet:', WALLET_ADDRESS.substring(0, 15) + '...');
+    </script>
+
+</body>
+</html>
